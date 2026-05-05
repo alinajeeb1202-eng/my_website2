@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - برومبتات الشيخ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Tajawal', sans-serif; background: #f5f5f5; }
+        
+        .dash-header {
+            background: linear-gradient(135deg, #1a5f2a 0%, #2d7d46 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dash-header h1 { font-size: 1.5rem; }
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: Tajawal;
+        }
+        
+        .dash-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .add-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .add-form h2 {
+            color: #1a5f2a;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-row input,
+        .form-row select,
+        .form-row textarea {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: Tajawal;
+            width: 100%;
+        }
+        .form-row textarea { grid-column: 1 / -1; min-height: 100px; }
+        .form-row input:focus,
+        .form-row select:focus,
+        .form-row textarea:focus {
+            outline: none;
+            border-color: #1a5f2a;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #1a5f2a 0%, #2d7d46 100%);
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: Tajawal;
+            cursor: pointer;
+        }
+        
+        .prompts-list {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .prompts-list h2 {
+            color: #1a5f2a;
+            margin-bottom: 20px;
+        }
+        
+        .prompt-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #1a5f2a;
+            background: transparent;
+            color: #1a5f2a;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: Tajawal;
+        }
+        .filter-btn.active {
+            background: #1a5f2a;
+            color: white;
+        }
+        
+        .prompt-item {
+            border: 2px solid #eee;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .prompt-item.deaths { border-right: 4px solid #8b0000; }
+        .prompt-item.births { border-right: 4px solid #1a5f2a; }
+        
+        .prompt-info h3 { color: #333; margin-bottom: 5px; }
+        .prompt-info p { color: #666; font-size: 0.9rem; }
+        .prompt-info .category {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+        .prompt-info .category.births {
+            background: #e8f5e9;
+            color: #1a5f2a;
+        }
+        .prompt-info .category.deaths {
+            background: #ffebee;
+            color: #8b0000;
+        }
+        
+        .prompt-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .edit-btn, .delete-btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: Tajawal;
+        }
+        .edit-btn { background: #ffc107; color: #333; }
+        .delete-btn { background: #dc3545; color: white; }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="dash-header">
+        <h1><i class="fas fa-cogs"></i> لوحة التحكم - برومبتات الشيخ</h1>
+        <button class="logout-btn" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> خروج
+        </button>
+    </div>
+    
+    <div class="dash-container">
+        <!-- نموذج إضافة/تعديل -->
+        <div class="add-form">
+            <h2><i class="fas fa-plus-circle"></i> إضافة برومبت جديد</h2>
+            <form id="promptForm">
+                <input type="hidden" id="editId" value="">
+                <div class="form-row">
+                    <input type="text" id="promptName" placeholder="اسم البرومبت" required>
+                    <select id="promptCategory">
+                        <option value="births">المواليد</option>
+                        <option value="deaths">الوفيات</option>
+                    </select>
+                    <textarea id="promptText" placeholder="نص البرومبت" required></textarea>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-save"></i> حفظ البرومبت
+                </button>
+            </form>
+        </div>
+        
+        <!-- قائمة البرومبتات -->
+        <div class="prompts-list">
+            <h2><i class="fas fa-list"></i> البرومبتات</h2>
+            
+            <div class="prompt-filter">
+                <button class="filter-btn active" onclick="filterPrompts('all')">الكل</button>
+                <button class="filter-btn" onclick="filterPrompts('births')">المواليد</button>
+                <button class="filter-btn" onclick="filterPrompts('deaths')">الوفيات</button>
+            </div>
+            
+            <div id="promptsContainer"></div>
+        </div>
+    </div>
+    
+    <script src="admin-script.js"></script>
+</body>
+</html>
